@@ -1,0 +1,28 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+
+# AppDaemon logs / rotated files
+*.log
+*.log.*
+logs/
+
+# Secrets
+secrets.yaml
+secrets.yaml.*
+
+# Runtime state (SQLite DBs, snapshots, backups) on the AppDaemon host
+*.db
+*.db-wal
+*.db-shm
+*.db.*
+*.bak*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
