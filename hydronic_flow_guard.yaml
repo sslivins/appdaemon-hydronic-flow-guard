@@ -1,0 +1,52 @@
+hydronic_flow_guard:
+  module: hydronic_flow_guard
+  class: HydronicFlowGuard
+  log: arctic_logger_log            # reuse the existing rotating log target
+
+  timezone: America/Vancouver
+
+  # The common tempered radiant supply header feeding every zone pump.
+  radiant_supply_entity: sensor.thermux_radiant_supply
+
+  # Per-zone climate thermostat + its thermux RETURN probe. Every zone has a
+  # return; only the shared supply above is common. floor_entity is optional
+  # corroboration and not required for the verdict.
+  zones:
+    - zone: main_floor
+      climate: climate.main_floor
+      return_entity: sensor.thermux_main_floor_return
+    - zone: master_bedroom
+      climate: climate.master_bedroom
+      return_entity: sensor.thermux_master_return
+    - zone: ski_room
+      climate: climate.ski_room
+      return_entity: sensor.thermux_ski_room_return
+    - zone: basement_bunk_rooms
+      climate: climate.basement_bunk_rooms
+      return_entity: sensor.thermux_basement_return
+    - zone: basement_master
+      climate: climate.basement_master
+      return_entity: sensor.thermux_basement_master_return_ada
+
+  # Detection tuning (validated 2026-08-08 against thermux-era data: working
+  # zones sat 2.7-3.6 C return-above-supply when cold; ski sat 8.5-9.4 C).
+  interval_s: 60
+  min_demand_min: 45          # judge only after this much continuous demand
+  demand_grace_min: 6         # tolerate brief hvac_action blips
+  eval_window_min: 20         # trailing median window for return/supply
+  supply_cold_max_c: 15.0     # only judge when cooling is really being made
+  delta_fault_c: 5.0          # return - supply at/above this => no-flow fault
+  delta_clear_c: 4.0          # hysteresis: recover below this
+
+  # HA persistent notification on the rising edge (dismissed on recovery).
+  notify_enabled: true
+  notify_service: persistent_notification
+
+  # HA via MQTT discovery -> binary_sensor.<zone>_flow_fault (device_class
+  # problem). Reuses the same broker + credentials as the other apps.
+  mqtt_enabled: true
+  mqtt_host: 192.168.10.212
+  mqtt_port: 1883
+  mqtt_username: arctic_sniffer
+  mqtt_password: !secret arctic_mqtt_password
+  mqtt_discovery_prefix: homeassistant
