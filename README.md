@@ -14,4 +14,5 @@ discovery and can raise a persistent notification on the rising edge.
 - Logging: `log: arctic_logger_log`, reusing the rotating log target that
   `appdaemon-arctic-logger` installs into `appdaemon.yaml`. That app must stay
   installed (even if disabled) or this app loses its log target.
+
 Installed on appdaemon.bdl under `~/docker/appdaemon/conf/apps/hydronic_flow_guard/`
